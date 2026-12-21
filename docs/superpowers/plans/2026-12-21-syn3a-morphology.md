@@ -4,7 +4,7 @@
 
 **Architecture** — Generate new trajectories with the full 4DWCM on a Linux NVIDIA GPU host. Read the resulting compact geometry files on a Mac for synchronized cross-sections and plots. Existing trajectories can also support local replay if their fields and units are known.
 
-**Tech stack** — Python, the existing 4DWCM solvers, CSV, NumPy, SciPy and Matplotlib. The proposed interfaces and tests below have yet to be implemented.
+**Tech stack** — Python, the existing 4DWCM solvers, CSV, NumPy, SciPy and Matplotlib. The [local replay guide](../../../analysis/morphology/README.md) covers Phase 1. Server logging and condition management remain planned.
 
 **Design assumptions** — One static extracellular composition per fresh run, with the same reference intracellular initialization and kinetic parameters. This models a response starting from a common reference distribution. It does not establish long-term adaptation, nutrient depletion, pH or temperature effects. A time-varying environment requires a separate design.
 
@@ -48,7 +48,7 @@ Use the repository's `input_data/initial_concentrations.xlsx` as the reference. 
 
 - [ ] Write tests for a sphere, a symmetric constriction with known lobe centers, missing fields, impossible geometry and an unfinished trajectory. First run `python -m unittest discover -s tests -p 'test_morphology_replay.py'` and confirm the missing implementation fails.
 - [ ] Implement `read_frames(path: Path) -> list[Frame]` and `render_frames(frames: list[Frame], output: Path) -> None`. Read the geometry schema below and draw central slices on one physical scale. Use synthetic geometry for testing. Label this output as a fixture.
-- [ ] For existing `counts_and_fluxes.csv`, read species down the first column and seconds across the header. Extract `SA_total`, `SA_lipid`, `SA_ptn` in nm² and `Volume` in units of 10⁻²¹ L. Multiply the stored volume by 10⁶ for nm³. Treat any fitted radii or center spacing as estimates. Reject invalid fits and never extrapolate missing frames.
+- [ ] For existing `counts_and_fluxes.csv`, read species down the first column and seconds across the header. Extract `SA_total`, `SA_lipid`, `SA_ptn` in nm² and `Volume` in units of 10⁻²¹ L. Multiply the stored volume by 10³ for nm³ because 1 L = 10²⁴ nm³. Treat any fitted radii or center spacing as estimates. Reject invalid fits and never extrapolate missing frames.
 - [ ] Repeat the tests. Require correct dimensions, time ordering and labels. Save a sample plot with an equal aspect ratio and scale bar. Commit the tested reader and renderer.
 
 ## Task 2 — Verify the server and capture a baseline
