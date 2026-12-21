@@ -90,6 +90,11 @@ def updateCountsCME(sim_properties):
         
         count_trace = PP.getSpecieTrace(CMEsim, specie)
 
+        # LM 2.5 reads HDF5 species IDs as bytes. Use that ID for the trace
+        # lookup, then match the text keys used by counts and the state tracker.
+        if isinstance(specie, bytes):
+            specie = specie.decode('utf-8')
+
         count = count_trace[-1]
         
         if specie in sim_properties['cme_state_tracker']:
