@@ -23,6 +23,7 @@ class Frame:
     source: str
     lipid_nm2: float | None = None
     protein_nm2: float | None = None
+    from_counts: bool = False
 
 
 def number(value, name):
@@ -79,7 +80,7 @@ def estimated(t, area, stored_volume, lipid, protein):
         ratio = volume / sphere_v
         x = brentq(lambda u: (2-u)*sqrt(1+u)/2 - ratio, 0, 1)
     r = sphere_r / sqrt(1+x)
-    return Frame(t, area, volume, x > 0, r, x*r, "estimated", lipid, protein)
+    return Frame(t, area, volume, x > 0, r, x*r, "estimated", lipid, protein, from_counts=True)
 
 
 def counts_frames(header, rows):
@@ -143,11 +144,11 @@ PAPER = "#F5F9FA"
 
 
 def provenance(frame):
-    if frame.source == "estimated":
+    if frame.from_counts:
         return "Estimated from 4DWCM counts"
     if frame.source.lower() == "fixture":
         return "Synthetic fixture  /  illustrative geometry"
-    return f"Recorded geometry  /  {frame.source}"
+    return f"Geometry CSV  /  {frame.source}"
 
 
 def draw_slice(ax, frame, extent):

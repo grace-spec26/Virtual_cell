@@ -63,6 +63,15 @@ class ReplayTests(unittest.TestCase):
         self.assertGreater(image.shape[1], 1000)
         self.assertGreater(np.std(image), 0.05)
 
+    def test_source_label_cannot_claim_a_different_input_format(self):
+        for label in ("estimated", "Estimated"):
+            frame, = self.read(HEADER + SPHERE.replace("fixture", label))
+            caption = replay.provenance(frame)
+            self.assertIn(label, caption)
+            self.assertNotIn("4DWCM counts", caption)
+            self.assertNotIn("Recorded", caption)
+        self.assertIn("4DWCM counts", replay.provenance(self.read(COUNTS)[0]))
+
     def test_bad_rows_are_rejected(self):
         for text in ["", HEADER, HEADER + SPHERE + SPHERE,
                      HEADER + LOBES + SPHERE, HEADER.replace("radius_nm", "r") + SPHERE,
