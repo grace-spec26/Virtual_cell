@@ -1,0 +1,22 @@
+# Local environments and caches
+venv/
+.venv/
+env/
+.env/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Weights and generated data
+*.pt
+*.pth
+*.ckpt
+/Data/
+datasets/
+generated_data/
+generated_datasets/
+uploads/
+output/
+outputs/
+results/
+*.lm
