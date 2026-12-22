@@ -1,0 +1,20 @@
+--- fix_addforce_kokkos.cpp
++++ fix_addforce_kokkos.cpp
+@@ -90,6 +90,16 @@
+     DAT::tdual_int_1d k_match = DAT::tdual_int_1d("addforce:k_match",nlocal);
+     KokkosBase* regionKKBase = dynamic_cast<KokkosBase*>(region);
+-    regionKKBase->match_all_kokkos(groupbit,k_match);
++    if (regionKKBase) {
++      regionKKBase->match_all_kokkos(groupbit,k_match);
++    } else {
++      // RegSphere has no Kokkos implementation in the pinned LAMMPS.
++      // Evaluate its current geometry on the host. The force kernel checks groupbit.
++      atomKK->sync(Host, X_MASK);
++      auto coords = atomKK->k_x.view<LMPHostType>();
++      for (int i = 0; i < nlocal; ++i)
++        k_match.h_view(i) = region->match(coords(i,0), coords(i,1), coords(i,2));
++      k_match.modify<LMPHostType>();
++    }
+     k_match.template sync<DeviceType>();
+     d_match = k_match.template view<DeviceType>();
+   }

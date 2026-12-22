@@ -13,13 +13,13 @@ python analysis/morphology/preflight.py --host
 python analysis/morphology/preflight.py
 ```
 
-The host check reports free space, driver, GPU and compiler. It compiles and executes a small CUDA kernel. The full check also verifies Python imports, the child interpreter used by the CME process, model files, workbook tabs, shared libraries, Lattice Microbes device visibility and custom LAMMPS styles. It starts Kokkos with empty input and exits without simulating timesteps. Exit code 1 means at least one check failed. A pass establishes software readiness. A separate benchmark is needed to measure memory, storage, runtime and trajectory quality.
+The host check reports free space, driver, GPU and compiler. It compiles and executes a small CUDA kernel. The full check also verifies Python imports, the child interpreter used by the CME process, model files, workbook tabs, shared libraries, Lattice Microbes device visibility and custom LAMMPS styles. It runs a three-particle LAMMPS force check on the GPU. Two zero-step evaluations check group membership, sphere inclusion and additive forces before and after moving particles. Exit code 1 means at least one check failed. A pass establishes software readiness. A separate benchmark is needed to measure memory, storage, runtime and trajectory quality.
 
 The default DNA software directory is `$WCM_HOME/dna/`. Preserve the trailing slash for the model's path concatenation. Keep the environment, build trees and source trees on disk because the runtime links to them. Use a fresh shell to return to the provider's original Python.
 
 ## Install on a fresh instance
 
-Use a dedicated data directory outside the repository. Check that the parent is mounted, writable and allows executables. The image must provide Bash, Git, Make, GCC/G++ (tested with 11.4), Conda, the CUDA development toolkit and a compatible NVIDIA driver. The installer uses GitHub and conda-forge. It does not update the driver, system packages or the provider's Python environment.
+Use a dedicated data directory outside the repository. Check that the parent is mounted, writable and allows executables. The image must provide Bash, Git, GNU patch, Make, GCC/G++ (tested with 11.4), Conda, the CUDA development toolkit and a compatible NVIDIA driver. The installer uses GitHub and conda-forge. It does not update the driver, system packages or the provider's Python environment.
 
 From a checkout containing the model and its input_data directory, run the following in Bash.
 
@@ -45,6 +45,21 @@ To resume after a failed stage, run individual stages in this order. Each takes 
 | `btree` | Newly linked executable and model directory under `dna/btree_chromo/` |
 
 The optional `configure-lammps` stage checks CMake configuration without compiling LAMMPS. The installer copies the chromosome extensions into its dedicated LAMMPS checkout. It links against the local shared library and ignores the binary bundled with btree. Run the full preflight after individual stages.
+
+## Updating an existing Phase 2 build
+
+With the solver stopped and the pinned sources available, run these commands from the project root on the GPU host.
+
+```bash
+bash scripts/phase2/install.sh lammps
+bash scripts/phase2/install.sh btree
+source scripts/phase2/activate.sh
+python analysis/morphology/preflight.py
+```
+
+The pinned LAMMPS sphere has no Kokkos region interface. The installer patches the custom `addforce/kk` extension to evaluate membership using the host region when that interface is absent. The force kernel still runs on the GPU. The standalone btree driver also finalizes Kokkos before MPI shutdown. The installer works from pristine extensions and a build copy of the driver so that a repeat installation applies each change once.
+
+The force check exercises the region matcher in isolation. For a trajectory, also check for solver errors, rescue copies and missing chromosome outputs. A running main process alone cannot confirm that the chromosome helper completed.
 
 ## Compatibility notes
 

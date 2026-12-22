@@ -1,0 +1,6 @@
+--- a/src/LAMMPS_simulator.cpp
++++ b/src/LAMMPS_simulator.cpp
+@@ -34,2 +34,3 @@
+   // finalize MPI instance
++  lammps_kokkos_finalize();  // Release the GPU runtime before MPI shutdown.
+   MPI_Finalized(&sim_MPI_finalized);

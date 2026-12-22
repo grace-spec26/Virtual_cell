@@ -1,0 +1,25 @@
+# Exercise the custom GPU fix with a host sphere. No integration steps.
+units lj
+atom_style atomic
+atom_modify map array
+region box block -5 5 -5 5 -5 5 units box
+create_box 1 box
+create_atoms 1 single 0 0 0 units box
+create_atoms 1 single 3 0 0 units box
+create_atoms 1 single 0 1 0 units box
+mass 1 1
+pair_style zero 1
+pair_coeff * *
+group chosen id 1 2
+region ball sphere 0 0 0 2 units box
+fix base all addforce/kk 1 0 0
+fix extra chosen addforce/kk 2 0 0 region ball
+run 0
+if "$(abs(fx[1]-3)+abs(fx[2]-1)+abs(fx[3]-1)) > 1e-8" then "quit 1"
+
+# Move the first particle outside and the second one inside.
+set atom 1 x -3
+set atom 2 x 0
+run 0
+if "$(abs(fx[1]-1)+abs(fx[2]-3)+abs(fx[3]-1)) > 1e-8" then "quit 1"
+print "Sphere force check passed"

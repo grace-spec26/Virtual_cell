@@ -185,8 +185,14 @@ def check_runtime(root: Path, dna_root: Path) -> list[str]:
     if help_text:
         print(help_text.splitlines()[0])
         errors.extend(lammps_errors(help_text))
-        # Initialize the GPU backend without loading any model or running timesteps.
-        probe(errors, "lammps", "-k", "on", "g", "1", "-sf", "kk", "-log", "none", "-in", os.devnull)
+        # An empty input never reaches the custom addforce/kk region matcher.
+        check = ROOT / "scripts/phase2/check_addforce.in"
+        output = probe(errors, "lammps", "-k", "on", "g", "1", "-sf", "kk",
+                       "-log", "none", "-in", str(check))
+        if "Sphere force check passed" not in output:
+            errors.append("LAMMPS did not complete the sphere force check")
+        else:
+            print("Sphere force check passed")
     elif shutil.which("lammps"):
         errors.append("No LAMMPS help output")
     return errors

@@ -93,7 +93,11 @@ configure_lammps() {
     install -C -m 644 "$additions"/angle_polytorsion{,end}.{cpp,h} "$lmp/src/"
     install -C -m 644 "$additions"/*_omp.{cpp,h} "$lmp/src/OPENMP/"
     install -C -m 644 "$additions"/OPENMP.cmake "$lmp/cmake/Modules/Packages/"
-    install -C -m 644 "$additions"/fix_*_kokkos.{cpp,h} "$lmp/src/KOKKOS/"
+    install -C -m 644 "$additions"/fix_brownian_kokkos.{cpp,h} "$additions/fix_addforce_kokkos.h" "$lmp/src/KOKKOS/"
+    # Apply to the pristine extension on every configure, including incremental builds.
+    patch --batch -F 0 -o build/fix_addforce_kokkos.cpp "$additions/fix_addforce_kokkos.cpp" \
+        < "$here/addforce-region.patch"
+    install -C -m 644 build/fix_addforce_kokkos.cpp "$lmp/src/KOKKOS/"
     cmake -S "$lmp/cmake" -B build/lammps -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$native" \
         -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_CXX_COMPILER="$lmp/lib/kokkos/bin/nvcc_wrapper" \
         -DKokkos_ARCH_ADA89=ON -DKokkos_ENABLE_CUDA=ON -DKokkos_ENABLE_OPENMP=ON \
@@ -112,7 +116,11 @@ lammps() {
 }
 btree() {
     [[ -e "$native/lib/liblammps.so" ]] || die 'Build LAMMPS first'
-    make -B -C "$bt" -j "$jobs" BUILD="$WCM_HOME/build/btree" CXX=g++ CXXFLAGS='-O2 -std=c++17' \
+    local driver=$WCM_HOME/build/btree-src
+    mkdir -p "$driver"
+    git -C "$bt" archive HEAD Makefile include src | tar -xf - -C "$driver"
+    patch --batch -F 0 -d "$driver" -p1 < "$here/btree-finalize.patch"
+    make -B -C "$driver" -j "$jobs" BUILD="$WCM_HOME/build/btree" CXX=g++ CXXFLAGS='-O2 -std=c++17' \
         INCLUDE="-Iinclude -I$prefix/include -I$lmp/src" \
         LDFLAGS="-L$native/lib -L$prefix/lib -llammps -lmpi -lfmt -pthread"
     mkdir -p dna/btree_chromo
