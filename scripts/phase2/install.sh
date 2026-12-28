@@ -120,6 +120,11 @@ btree() {
     mkdir -p "$driver"
     git -C "$bt" archive HEAD Makefile include src | tar -xf - -C "$driver"
     patch --batch -F 0 -d "$driver" -p1 < "$here/btree-finalize.patch"
+    patch --batch -F 0 -d "$driver" -p1 < "$here/btree-angles.patch"
+    # Check both unreplicated and 576 s topologies before rebuilding the driver.
+    g++ -std=c++17 -O2 -I"$driver/include" "$driver/src/btree.cpp" \
+        "$here/check_btree_angles.cpp" -o "$WCM_HOME/build/check_btree_angles"
+    "$WCM_HOME/build/check_btree_angles"
     make -B -C "$driver" -j "$jobs" BUILD="$WCM_HOME/build/btree" CXX=g++ CXXFLAGS='-O2 -std=c++17' \
         INCLUDE="-Iinclude -I$prefix/include -I$lmp/src" \
         LDFLAGS="-L$native/lib -L$prefix/lib -llammps -lmpi -lfmt -pthread"

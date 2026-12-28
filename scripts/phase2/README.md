@@ -48,6 +48,10 @@ The optional `configure-lammps` stage checks CMake configuration without compili
 
 ## Updating an existing Phase 2 build
 
+For a host with the sphere correction already installed, the chromosome topology correction only needs the `btree` stage followed by the full preflight. Run it with the solver stopped. The stage applies `btree-angles.patch` to the build copy, restores the penultimate interior angle on the daughter strand, and reserves space for both junctions. It checks the unreplicated ring and the replication state from the original 576 s frame before linking the driver. No medium, seed or force coefficients change.
+
+Use a fresh run directory. Check the topology and actual backbone distances in each saved frame, including the update launched at 572 s and loaded at 576 s. Report transient FENE warnings separately from saved bonds at or above the 51 Å limit.
+
 With the solver stopped and the pinned sources available, run these commands from the project root on the GPU host.
 
 ```bash

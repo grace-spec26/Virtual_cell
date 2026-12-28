@@ -1,0 +1,8 @@
+--- a/src/btree.cpp
++++ b/src/btree.cpp
+@@ -1932 +1932 @@
+-  N = 2*(total_size() + count_active_forks());
++  N = 2*(total_size() + 2*count_active_forks());
+@@ -2034 +2034 @@
+-	  for (int i=topo_leaf->topo.start+1; i<topo_leaf->topo.end-1; i++)
++	  for (int i=topo_leaf->topo.start+1; i<topo_leaf->topo.end; i++)
