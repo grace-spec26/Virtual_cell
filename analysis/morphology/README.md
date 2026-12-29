@@ -128,7 +128,8 @@ python Whole_Cell_Minimal_Cell.py -od identity_01 -t 9 -cd 0 -drs 13 \
 
 ### Inspect a run
 
-`manifest.json` records the selected row, source hashes, effective overrides,
+`manifest.json` records the selected row, code revision, source and input hashes,
+effective overrides,
 initial count checksum, device index and solver hashes. The launcher runs
 the installed chromosome angle regression before allocating the simulator.
 Compare `btree_sha256` and `lammps_sha256` with the archived fix02

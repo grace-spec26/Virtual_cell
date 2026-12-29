@@ -13,7 +13,9 @@ import subprocess
 from . import conditions as medium_csv
 
 FIELDS = ("run_id", "condition_id", "replicate", "duration_s", "dna_seed", "source_ref")
-INPUTS = ("initial_concentrations.xlsx", "kinetic_params.xlsx", "Syn3A_updated.xml")
+INPUTS = ("initial_concentrations.xlsx", "kinetic_params.xlsx", "Syn3A_updated.xml",
+          "protein_metabolites.xlsx", "LargeSubunit.xlsx", "syn3A.gb",
+          "oneParamMulder-local_min.json", "loop_params.txt", "in_BD_lengths_LAMMPS_test.txt")
 
 
 def _validated(row, maps):
@@ -138,12 +140,33 @@ def _select(args, maps):
     return _validated(dict(row, replicate=1, source_ref=source or ""), maps)
 
 
+def _code_identity():
+    root = medium_csv.ROOT
+    revision = "unknown"
+    if (root / ".git").exists():
+        result = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"],
+                                capture_output=True, text=True)
+        if result.returncode == 0:
+            revision = result.stdout.strip()
+    elif (root / "WCM_REVISION").is_file():
+        revision = (root / "WCM_REVISION").read_text().strip()
+    # File hashes also identify deployed snapshots and locally modified checkouts.
+    sources = [*root.glob("*.py"), Path(__file__), Path(medium_csv.__file__)]
+    return dict(wcm_revision=revision,
+                code_sha256={str(p.relative_to(root)): digest(p) for p in sources})
+
+
+def run_directory(root: Path, name: str) -> Path:
+    # The legacy simulator concatenates the output name onto Data/ even for /name.
+    return root / ("Data/" + name)
+
+
 def start(args, root: Path):
     """Resolve the same workbooks that the simulator will load, before importing jLM."""
     path = getattr(args, "conditions_file", None)
     label = getattr(args, "condition_id", None)
     root = root.resolve()
-    target = root / "Data" / args.outputDir
+    target = run_directory(root, args.outputDir)
     if path is None and label is None:
         if hasattr(args, "runs_file") or hasattr(args, "source_ref"):
             raise ValueError("study metadata requires --conditions-file and --condition-id")
@@ -179,7 +202,7 @@ def start(args, root: Path):
     _update(folder, solver=solver, input_sha256=hashes, overrides_mM=changes,
             zero_overrides=[k for k, v in changes.items() if v == 0],
             python=platform.python_version(), gpu_index=args.cudaDevices, membrane=args.membrane,
-            other_random_seeds="unrecorded")
+            other_random_seeds="unrecorded", **_code_identity())
     return dict(folder=str(folder), baseline_sha256=_checksum(baseline),
                 medium_sha256=_checksum(medium), overrides=changes, bindings=[],
                 expected={"M_" + k: e.reactions for k, e in entries.items() if e.reactions},

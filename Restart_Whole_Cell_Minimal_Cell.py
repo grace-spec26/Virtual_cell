@@ -1,6 +1,8 @@
 
 import argparse
 import os
+from pathlib import Path
+from analysis.morphology.study import run_directory
 
 #########################################################################################
 ap = argparse.ArgumentParser()
@@ -21,8 +23,8 @@ ap.add_argument("-wd", "--workingDirectory", default=None)
 ap.add_argument("-mh", "--maximumHours", type=float, default=None)
 
 args = ap.parse_args()
-if os.path.exists(os.path.join(args.workingDirectory or os.getcwd(), "Data",
-                               args.outputDir, "manifest.json")):
+run_dir = run_directory(Path(args.workingDirectory or os.getcwd()), args.outputDir)
+if (run_dir / "manifest.json").exists():
     ap.error("Phase 3B requires a fresh run. Restarting a medium study is unsupported.")
 #########################################################################################
 

@@ -43,6 +43,8 @@ def initSimRestart(sim_properties_file, workingDirectoryName, headDirectory, tot
     
     with open(sim_properties_file, 'rb') as handle:
         sim_properties = pickle.load(handle)
+    if "medium_study" in sim_properties:
+        raise ValueError("Phase 3B requires a fresh run, including for copied checkpoints.")
         
 #     headDirectory =  os.getcwd() + '/'
     

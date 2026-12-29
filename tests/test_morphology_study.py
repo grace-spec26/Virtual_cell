@@ -238,3 +238,37 @@ class StudyTests(unittest.TestCase):
         rxn = SimpleNamespace(getKeys=lambda: {"Sub1"}, getKeysVals=lambda: {"Sub1": 1})
         with self.assertRaisesRegex(ValueError, "GLCpts4.Sub1"):
             study.verify_bindings(state, SimpleNamespace(getReaction=lambda _: rxn))
+
+    def test_absolute_run_name_cannot_bypass_protection(self):
+        self.start(self.args())
+        for script in ("Whole_Cell_Minimal_Cell.py", "Restart_Whole_Cell_Minimal_Cell.py"):
+            result = subprocess.run([sys.executable, str(ROOT / script), "-t", "9",
+                                     "-wd", str(self.root), "-od", "/cell"],
+                                    capture_output=True, text=True)
+            with self.subTest(script=script):
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("Phase 3B", result.stderr)
+
+    def test_copied_study_checkpoint_without_manifest_is_blocked(self):
+        import pickle
+        from unittest.mock import Mock
+        path = self.root / "sim_properties.pkl"
+        path.write_bytes(pickle.dumps({"medium_study": {}}))
+        modules = {name: Mock() for name in ("jLM", "jLM.RegionBuilder", "jLM.RDME", "Rxns_RDME",
+                                              "Bio", "Bio.Seq", "Diffusion", "ImportInitialConditions")}
+        with patch.dict(sys.modules, modules):
+            import Restart_MC_RDME_initialization as init
+            with self.assertRaisesRegex(ValueError, "fresh run"):
+                init.initSimRestart(path, "cell", str(self.root) + "/")
+
+    def test_runtime_identity_covers_the_additional_model_workbooks(self):
+        state = self.start(self.args())
+        folder = Path(state["folder"])
+        record = json.loads((folder / "manifest.json").read_text())
+        for name in ("LargeSubunit.xlsx", "protein_metabolites.xlsx", "syn3A.gb"):
+            path = ROOT / "input_data" / name
+            self.assertEqual(record["input_sha256"][name], study.digest(path))
+            self.assertEqual(state["files"][str(self.root.resolve() / "input_data" / name)],
+                             study.digest(path))
+        self.assertTrue(record["wcm_revision"])
+        self.assertIn("Rxns_ODE.py", record["code_sha256"])
