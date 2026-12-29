@@ -1,0 +1,3 @@
+run_id,condition_id,replicate,duration_s,dna_seed,source_ref
+reference_900s_01,reference,1,900,1,Original Simulation Medium with the baseline_900s_fix02 duration and DNA seed
+identity_01,identity_check,1,9,13,Phase 3B identity check from analysis/morphology/README.md

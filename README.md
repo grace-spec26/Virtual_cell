@@ -18,6 +18,12 @@ git clone https://github.com/grace-spec26/Virtual_cell.git
 cd Virtual_cell
 ```
 
+## Simulation configuration
+
+[All 52 extracellular concentrations](config/reference_medium.csv) are listed in
+mM with their workbook rows and override eligibility. The [configuration guide](config/README.md)
+links the Phase 3B inputs, the corrected baseline settings and the software environment.
+
 ## Local setup
 
 Use a Python 3.11 Conda environment. NumPy and SciPy support the geometry

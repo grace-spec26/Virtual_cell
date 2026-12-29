@@ -1,0 +1,44 @@
+{
+  "source_run": "baseline_900s_fix02",
+  "condition_id": "reference",
+  "simTime": 900,
+  "cudaDevices": 0,
+  "dnaRngSeed": 1,
+  "membrane": 1,
+  "maximumHours": null,
+  "platform": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "gpu": "NVIDIA L40S",
+    "compute_capability": "8.9",
+    "driver": "580.126.09",
+    "cuda_toolkit": "12.4.1",
+    "nvcc": "12.4.131",
+    "python": "3.10.22"
+  },
+  "observed_package_versions": {
+    "jLM": "2.5.0",
+    "odecell": "1.0.0",
+    "pycvodes": "0.15.0",
+    "Cython": "0.29.37",
+    "numpy": "1.23.5",
+    "pandas": "1.5.3",
+    "scipy": "1.10.1",
+    "biopython": "1.81"
+  },
+  "solver": {
+    "btree_sha256": "f1058ff8502f3f435a0a4fcea1940f0310f6bc64d7d92a222e61ff51217cad6d",
+    "lammps_sha256": "3a01eddb5a3d7962ebcc2750db0e7ac7d3efc08ee8fe4c4aa94c68d94fc9d001"
+  },
+  "input_sha256": {
+    "initial_concentrations.xlsx": "2b5bbd4726576ac08263f465084bcd67a5ad22d1129cbe4610880f58eb3de1d7",
+    "kinetic_params.xlsx": "fab6d749e94862daeccde008e2571f92e27e5009308b66e63e8e29d9d4deb3f5",
+    "Syn3A_updated.xml": "0fbfd4189fa39f93fc32b8ceb265cf95fe71aa2d838bf9698a2307a2077a9c77",
+    "protein_metabolites.xlsx": "d28cb81a8e18b4ae6c6a423b2ee378ea2a56c6504dad8a9d01a62adb33906eff",
+    "LargeSubunit.xlsx": "efa566fc879bd6b5334407bb8b712892e83affab036306a5cdecbae5a54a8018",
+    "syn3A.gb": "f1d1d19b3624c8391deff73ab60627478df89cd55dfafdfb67d0df14a7680fdf",
+    "oneParamMulder-local_min.json": "55bf17f203b5f061606ecfb3ea0b289f48b105f840c56f34c26b1a223f6b4d1a",
+    "loop_params.txt": "ef14f1b96f98f5e66922487603f9ecb25672482b774ad8ab208ce5b7d9a0047b",
+    "in_BD_lengths_LAMMPS_test.txt": "94c63e83e184785572f6479b2f8a48fc91658ae746d2af99d48bfead91442999"
+  }
+}
