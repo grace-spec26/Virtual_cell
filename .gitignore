@@ -20,3 +20,12 @@ output/
 outputs/
 results/
 *.lm
+
+# Local history, credentials and supplementary reference material
+.Rhistory
+.env
+.env.*
+*.pem
+*.key
+.superpowers/
+/supplementary/
