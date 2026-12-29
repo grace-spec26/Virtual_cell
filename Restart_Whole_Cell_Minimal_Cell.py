@@ -21,6 +21,9 @@ ap.add_argument("-wd", "--workingDirectory", default=None)
 ap.add_argument("-mh", "--maximumHours", type=float, default=None)
 
 args = ap.parse_args()
+if os.path.exists(os.path.join(args.workingDirectory or os.getcwd(), "Data",
+                               args.outputDir, "manifest.json")):
+    ap.error("Phase 3B requires a fresh run. Restarting a medium study is unsupported.")
 #########################################################################################
 
 

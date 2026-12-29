@@ -91,5 +91,56 @@ The output directory contains three CSVs.
 | `differences.csv` | Effective changes sorted by label and ID. An identity check produces only the header. |
 
 These are review reports. Keep the sparse input CSV for use with the
-validator. Reaction mapping is a static check. Phase 3B will need to
-verify that each selected value reaches the running model.
+validator and the full simulator. Static mapping alone cannot establish
+that a concentration reaches the running model.
+
+## Phase 3B
+
+Use the [corrected Phase 2 installation](../../scripts/phase2/README.md)
+on the L40S. Run preflight first. From the repository root in the activated
+environment, this example requests a fresh identity check for nine simulated
+seconds. It uses GPU time and creates `Data/identity_01/`.
+
+```bash
+python Whole_Cell_Minimal_Cell.py -od identity_01 -t 9 -cd 0 -drs 13 \
+  -dsd "$WCM_HOME/dna/" \
+  --conditions-file analysis/morphology/examples/identity.csv \
+  --condition-id identity_check
+```
+
+- Omit both condition flags for the original simulation path. Use
+  `--condition-id reference` with the same sparse file for an unmodified
+  reference with the new audit records. Every row in the file must be valid.
+- For a changed medium, select its label and supply `--source-ref` with a
+  source location or scenario rationale. A single run defaults to replicate 1.
+  Review zero overrides in Phase 3A before launch. An explicit zero stays zero.
+- For a series, use `--runs-file runs.csv` in place of `--source-ref`. The
+  exact UTF-8 header is `run_id,condition_id,replicate,duration_s,dna_seed,source_ref`.
+  Use a unique run ID containing letters, digits and underscores. Replicate
+  and duration must be positive integers. The DNA seed must be a nonnegative
+  integer. The row selected by `-od` must agree with `--condition-id`, `-t`
+  and `-drs`. One invocation runs one cell. No other rows are scheduled.
+- The original workbook supplies all omitted values. Only the selected
+  extracellular differences are applied in memory. Neither the workbook
+  nor intracellular initialization, kinetics or chromosome parameters are
+  edited. Matching DNA seeds do not synchronize the other random streams.
+  Use a new output name for each cell. Phase 3B does not support restarts.
+
+### Inspect a run
+
+`manifest.json` records the selected row, source hashes, effective overrides,
+initial count checksum, device index and solver hashes. The launcher runs
+the installed chromosome angle regression before allocating the simulator.
+Compare `btree_sha256` and `lammps_sha256` with the archived fix02
+`runtime.sha256` before pooling runs. Investigate any mismatch. A rebuilt
+binary may differ even when the topology check passes.
+
+The run directory includes the sparse input, optional runs file and a full
+`resolved_medium.csv`. The first ODE build reads back each extracellular
+parameter from the active rate law and writes `bindings.csv`. Check
+`binding_status` in the manifest. Only `verified` indicates all mappings
+and values passed. A missing or inactive key, changed workbook, mismatched
+value or skipped ODE build invalidates the check. Later builds reuse the
+same medium. A simulation status of `returned` only records control returning
+from the simulator. Check the actual end time and solver logs independently.
+Use the existing `counts_and_fluxes.csv` for replay.

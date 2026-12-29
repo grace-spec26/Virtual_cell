@@ -85,7 +85,9 @@ def initializeMedium(sim_properties):
         
         sim_properties['medium'][metID] = nutrient['Conc (mM)']
         
-#         sim_properties['counts'][metID] = mMtoPart(nutrient['Conc (mM)'])
+    if "medium_study" in sim_properties:
+        from analysis.morphology.study import apply_medium
+        apply_medium(sim_properties["medium_study"], sim_properties["medium"])
         
     return None
 #########################################################################################

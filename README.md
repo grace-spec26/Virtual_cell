@@ -25,15 +25,15 @@ calculations, Matplotlib draws the plots, and openpyxl reads the reference
 workbooks. No CUDA installation or remote server is needed.
 
 ```bash
-conda create -n cell_morph -c conda-forge python=3.11 numpy scipy matplotlib openpyxl=3.1.5
+conda create -n cell_morph -c conda-forge python=3.11 numpy scipy matplotlib pandas openpyxl=3.1.5
 conda activate cell_morph
 python -m unittest discover -s tests
 ```
 
 If you already have this environment, skip creation. With multiple Conda
 installations, use `conda info --envs` and activate the full environment path
-if its name is missing. The CME integration test skips when the Phase 2
-Lattice Microbes bindings (`pySTDLM`) are unavailable.
+if its name is missing. The loader tests use pandas. Integration tests skip when
+Lattice Microbes (`pySTDLM`) or ODECell and libSBML are unavailable.
 
 ### View cell morphology
 
@@ -127,7 +127,19 @@ python Whole_Cell_Minimal_Cell.py -od cell_01 -t 1200 -cd 0 -drs 13 -dsd "$WCM_H
 | `-drs`, `--dnaRngSeed` | Chromosome random seed modifier |
 | `-wd`, `--workingDirectory` | Project root, defaults to the current directory |
 
-Keep the entire run directory for restarts. Use
+For **Phase 3B**, append the following pair of flags to a fresh run with a
+unique output name to check the reference through the file-driven path.
+
+```bash
+--conditions-file analysis/morphology/examples/identity.csv --condition-id identity_check
+```
+
+A changed medium also needs a source or a study manifest. See the
+[Phase 3B instructions](analysis/morphology/README.md#phase-3b) for the
+complete command, solver checks and binding reports. File-driven runs
+require a fresh start and cannot be restarted.
+
+For legacy runs, keep the entire run directory for restarts. Use
 [Restart_Whole_Cell_Minimal_Cell.py](Restart_Whole_Cell_Minimal_Cell.py) with
 the existing run name and matching solver settings. For a completed run,
 `-t` specifies additional simulated seconds. Back up `Data/` and `outputs/`

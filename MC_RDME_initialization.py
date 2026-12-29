@@ -32,7 +32,7 @@ import Rxns_RDME
 
 
 #########################################################################################
-def initSim(hook_step, write_step, totalTime, workingDirectoryName, headDirectory):
+def initSim(hook_step, write_step, totalTime, workingDirectoryName, headDirectory, prepared=False):
     """
     Inputs:
     
@@ -62,12 +62,16 @@ def initSim(hook_step, write_step, totalTime, workingDirectoryName, headDirector
     
     DNAfolder = sim_properties['working_directory']+'DNA/'
     
-    try:
-        os.makedirs(simFolder)
-        os.makedirs(DNAfolder)
-        print('Created sim directory')
-    except:
-        print('sim directory already exists')
+    if prepared:
+        # Phase 3B reserved the parent exclusively before simulator allocation.
+        os.mkdir(DNAfolder)
+    else:
+        try:
+            os.makedirs(simFolder)
+            os.makedirs(DNAfolder)
+            print('Created sim directory')
+        except:
+            print('sim directory already exists')
 
 
     filename = simFolder + 'MinCell.lm'

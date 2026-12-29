@@ -206,7 +206,7 @@ def main(argv=None):
         parser.error(str(exc))
 
     print(f"{len(entries)} medium IDs, {sum(bool(e.reactions) for e in entries.values())} "
-          "static candidates. Runtime binding requires Phase 3B.")
+          "static candidates. Phase 3B verifies bindings during the first ODE build.")
     for key, entry in entries.items():
         if len(entry.rows) > 1:
             print(f"Duplicate {key} on rows {entry.rows}. Reference keeps {entry.reference_mM} mM.")

@@ -52,6 +52,13 @@ def initModel(sim_properties):
 
 
 #########################################################################################
+def _external_parameter(model, props, index, reaction, param, key):
+    model.addParameter(index, param, props["medium"][key])
+    state = props.get("medium_study")
+    if state is not None and "bindings" in state:
+        state["bindings"].append((key, reaction, param))
+
+
 def defineRxns(model, sim_properties):
     """
     Inputs:
@@ -67,6 +74,11 @@ def defineRxns(model, sim_properties):
     model = defineRandomBindingRxns(model, sim_properties)
     
     model = defineNonRandomBindingRxns(model, sim_properties)
+
+    state = sim_properties.get("medium_study")
+    if state is not None and "bindings" in state:
+        from analysis.morphology.study import verify_bindings
+        verify_bindings(state, model)
     
 #     model = defineOtherRandomBindingReactions(model, sim_properties)
     
@@ -254,7 +266,7 @@ def defineRandomBindingRxns(model, sim_properties):
             
                 if metID.endswith('_e'):
                     
-                    model.addParameter(rxnIndx, rateFormID, sim_properties['medium'][metID])
+                    _external_parameter(model, sim_properties, rxnIndx, rxnID, rateFormID, metID)
 
                 else:
 
@@ -298,7 +310,7 @@ def defineRandomBindingRxns(model, sim_properties):
             
                 if metID.endswith('_e'):
 
-                    model.addParameter(rxnIndx, rateFormID, sim_properties['medium'][metID])
+                    _external_parameter(model, sim_properties, rxnIndx, rxnID, rateFormID, metID)
 
                 else:
 
@@ -541,7 +553,7 @@ def defineNonRandomBindingRxns(model, sim_properties):
 
                     if metID.endswith('_e'):
 
-                        model.addParameter(rxnIndx, param, sim_properties['medium'][metID])
+                        _external_parameter(model, sim_properties, rxnIndx, rxnID, param, metID)
 
                     else:
 
@@ -567,7 +579,7 @@ def defineNonRandomBindingRxns(model, sim_properties):
 
                     if metID.endswith('_e'):
 
-                        model.addParameter(rxnIndx, param, sim_properties['medium'][metID])
+                        _external_parameter(model, sim_properties, rxnIndx, rxnID, param, metID)
 
                     else:
 

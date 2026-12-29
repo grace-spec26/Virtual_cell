@@ -1,7 +1,11 @@
 
 import argparse
+import csv
+import subprocess
 
 import os
+from pathlib import Path
+from analysis.morphology import study
 
 #########################################################################################
 ap = argparse.ArgumentParser()
@@ -21,7 +25,12 @@ ap.add_argument("-wd", "--workingDirectory", default=None)
 
 ap.add_argument("-mh", "--maximumHours", type=float, default=None)
 
+study.add_arguments(ap)
 args = ap.parse_args()
+try:
+    medium_study = study.start(args, Path(args.workingDirectory or os.getcwd()))
+except (OSError, ValueError, csv.Error, subprocess.CalledProcessError) as error:
+    ap.error(str(error))
 #########################################################################################
 
 
@@ -62,7 +71,10 @@ import FileSaving as save
 
 
 #########################################################################################
-sim, sim_properties = MCRDME.initSim(hook_step, write_step, totalTime, workingDirectoryName, headDirectory)
+sim, sim_properties = MCRDME.initSim(hook_step, write_step, totalTime, workingDirectoryName,
+                                     headDirectory, prepared=medium_study is not None)
+if medium_study is not None:
+    sim_properties["medium_study"] = medium_study
 
 save.saveSimArgs(sim_properties, args)
 
@@ -111,6 +123,7 @@ solver = Solver(sim, sim_properties, region_dict, ribo_site_dict, termination_ti
 
 sim.finalize()
 
-sim.run(solver=solver, cudaDevices=[int(args.cudaDevices)])
+with study.track_simulation(medium_study, sim_properties["counts"]):
+    sim.run(solver=solver, cudaDevices=[int(args.cudaDevices)])
 #########################################################################################
 
