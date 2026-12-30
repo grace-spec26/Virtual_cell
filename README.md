@@ -8,6 +8,7 @@ medium-file validator and a Linux installer for the corrected chromosome solver.
 | --- | --- | --- |
 | View a synthetic cell or replay a saved trajectory | Python 3.11 on macOS, CPU only | [Local setup](#local-setup) |
 | Check a Phase 3A medium CSV against the reference inputs | Same local environment | [Validate a medium file](#validate-a-medium-file) |
+| Audit and compare archived cells | Same local environment with h5py | [Phase 3C analysis](analysis/morphology/README.md#phase-3c) |
 | Generate a new 4DWCM trajectory | Linux x86_64, NVIDIA L40S, CUDA 12.4.1, Python 3.10 | [GPU setup](#gpu-setup) |
 
 Clone the repository on the machine you plan to use. Run the commands from the
@@ -31,7 +32,7 @@ calculations, Matplotlib draws the plots, and openpyxl reads the reference
 workbooks. No CUDA installation or remote server is needed.
 
 ```bash
-conda create -n cell_morph -c conda-forge python=3.11 numpy scipy matplotlib pandas openpyxl=3.1.5
+conda create -n cell_morph -c conda-forge python=3.11 numpy scipy matplotlib pandas h5py openpyxl=3.1.5
 conda activate cell_morph
 python -m unittest discover -s tests
 ```
@@ -68,6 +69,13 @@ zero effective changes for both conditions. The validator reads the original
 workbooks and SBML model and writes CSV reports. Phase 3A does **not** pass
 overrides into a running simulation. The [CSV guide](analysis/morphology/README.md)
 describes the required fields, units and validation rules.
+
+### Compare archived cells
+
+Run `python -m analysis.morphology.audit` to check the nine original input
+hashes and the one-field glucose contrast. The [Phase 3C guide](analysis/morphology/README.md#phase-3c)
+covers numerical quality checks, per-cell results and synchronized plots.
+These commands run locally and never start simulations.
 
 ## GPU setup
 

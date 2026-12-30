@@ -145,3 +145,105 @@ value or skipped ODE build invalidates the check. Later builds reuse the
 same medium. A simulation status of `returned` only records control returning
 from the simulator. Check the actual end time and solver logs independently.
 Use the existing `counts_and_fluxes.csv` for replay.
+
+## Phase 3C
+
+These CPU tools analyze an unpacked run without importing the simulator.
+Use the [local setup](../../README.md#local-setup). Add h5py to an existing
+environment with `conda install -c conda-forge h5py`. Run from the repository
+root. The archives and generated reports stay under ignored output paths.
+
+### Check inputs and inspect the regression controls
+
+```bash
+python -m analysis.morphology.audit
+python -m analysis.morphology.audit outputs/phase3b_identity_01
+python -m analysis.morphology.compare --saved-legacy \
+  outputs/baseline_900s_fix02 outputs/baseline_900s_fix01 \
+  outputs/phase3b_identity_01 -o outputs/phase3c_regression
+```
+
+The first command verifies the nine original files against [fix02](../../config/fix02.json).
+It resolves [the comparison CSV](../../config/phase3c_conditions.csv) and requires
+exactly one difference among 52 concentrations, `glc__D_e` at 21.39 mM in
+`glucose_half` versus the inherited 42.78 mM in `reference`. These are the
+[exploratory study](../../docs/superpowers/specs/2026-12-29-phase3c-glucose-design.md)
+inputs. The historical runs provide no evidence of a half-glucose effect.
+
+The final example intentionally includes the failed fix01 control. **Exit code
+1 is expected** after the report is written. Check `quality.json` for each
+exclusion. The corrected control should have +9.89% area at 900 s and first
+expand between 855 and 856 s. The older control should show a saved over-limit
+bond at 576 s. The identity check ends at 9 s and has no 900 s endpoint.
+Use a new report directory for each invocation.
+
+### Archive layout and evidence
+
+Pass the archive directory, its `raw/` subdirectory, or the specific
+`project/Data/<run_id>` folder under it. The new-run layout is
+
+```text
+raw/
+  run.log
+  exit
+  project/Data/<run_id>/
+    sim_args.txt   manifest.json   conditions.csv   runs.csv
+    resolved_medium.csv   bindings.csv   counts_and_fluxes.csv   MinCell.lm
+    DNA/
+      log_<step>.log              chromo_topo_<step>.dat
+      data.lammps_<step>          dna_monomers_<step>.bin
+```
+
+For a fresh comparison, include one unpacked directory per cell, use the
+study's runs-file option, and omit `--saved-legacy`. The audit checks the
+manifest, copied CSV hashes, medium, ODE readback, topology status and
+solver hashes. It compares run logs with the actual time series and
+membrane grids. Use distinct DNA seeds for study cells. A shared code
+revision and matching source hashes are required. Different initialization
+draws remain possible. Compare the 12 s checks in their own report.
+
+```bash
+python -m analysis.morphology.compare outputs/reference_01 outputs/glucose_half_01 \
+  -o outputs/phase3c_pilot
+```
+
+Legacy runs keep their log, exit status and hash lists under
+`raw/runs/<run_id>/`. By default the audit remeasures all chromosome jobs.
+For the archived Phase 2 controls only, `--saved-legacy` reads their
+`endpoint_audit.csv` or top-level `bond_lengths.csv` and cross-checks every
+locally available raw job. Missing or cloud-only jobs retain the saved
+measurements. The archived `grids.npz` and top-level `trajectory.csv`
+support replay when the raw lattice or counts are offline. The report records
+the data source, the number of remeasured jobs and each job's evidence.
+Historical runs always stay outside the study estimates.
+
+### Interpreting a report
+
+- `cells.csv` and `quality.json` retain individual outcomes, run provenance,
+  errors and warning flags. The first expansion requires both a grid-radius
+  increase and a changed membrane mask. A complete series without a change
+  is censored at the last observed time. A gap yields unknown status.
+- `conditions_summary.csv` records attempted, eligible, flagged and excluded
+  counts. The primary endpoint is `100 × (area[900] / area[0] − 1)`.
+  The contrast is the lower-glucose median minus the reference median in
+  percentage points. Missing groups leave the contrast blank. The
+  `unflagged_` columns repeat the estimate after removing flagged cells.
+  Short checks and historical runs contribute no primary outcomes.
+- `chromosome_updates.csv` records launch and load times separately.
+  A final background job can finish without a subsequent load. Printed
+  FENE counts exclude routine configuration advisories. Suppression makes
+  them lower bounds. Saved bonds above 48.38 Å (exact threshold
+  `51 × sqrt(0.9)`) require review. Bonds at or above 51 Å, failed jobs,
+  repeated coordinates, invalid fork angles and rescue events preclude
+  pooling. A clean saved endpoint cannot rule out excursions between saves.
+- `trajectories.csv`, `comparison.png` and `area_components.png` show
+  growth, geometry, loaded bond maxima and membrane components. Components
+  require the raw counts. `sections_*.png` shows continuous geometry.
+  `membranes_*.png` shows saved central grid sections on equal scales.
+  `expansion_*.png` compares the last unchanged and first expanded frames
+  when an expansion was observed. Times are simulated seconds.
+
+For local regression tests with all three archives, use
+`WCM_ARCHIVES=saved python -m unittest discover -s tests`.
+Set `WCM_ARCHIVES=raw` to require the raw chromosome files for the two
+900 s audit tests. The short identity test runs automatically when present.

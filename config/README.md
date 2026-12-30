@@ -1,13 +1,14 @@
 # Simulation configuration
 
 The archived baseline and the identity check use **one extracellular medium**.
-Both resolve to the same 52 values. No alternative experimental medium has
-been selected.
+Both resolve to the same 52 values. Phase 3C has a separate exploratory
+comparison file. The existing run templates still select the original medium.
 
 | File | Purpose |
 | --- | --- |
 | [reference_medium.csv](reference_medium.csv) | All effective extracellular concentrations in mM, source rows, override eligibility and candidate reactions. Use this table for inspection. |
 | [conditions.csv](conditions.csv) | Sparse input for `--conditions-file`. The implicit `reference` inherits every workbook value. The existing `identity_check` explicitly repeats one value and inherits the rest. |
+| [phase3c_conditions.csv](phase3c_conditions.csv) | Exploratory `glucose_half` condition. Only extracellular D-glucose changes from 42.78 to 21.39 mM. The reference is implicit. |
 | [runs.csv](runs.csv) | Two fresh-run templates for `--runs-file`. One reproduces the corrected baseline duration and DNA seed. The other uses the documented nine-second identity check. These rows do not schedule jobs. |
 | [fix02.json](fix02.json) | Settings from the archived 900-second baseline, observed runtime versions and SHA-256 hashes for both solver binaries and the nine model inputs. Use for comparison with a new run manifest. |
 
@@ -40,3 +41,8 @@ condition ID and DNA seed must match that row. Other random streams can vary.
 The [Phase 2 installer](../scripts/phase2/README.md) and [Conda specification](../scripts/phase2/conda.txt)
 define the GPU software environment. The JSON file records the historical
 configuration and is not loaded by the simulator.
+
+For Phase 3C, run `python -m analysis.morphology.audit` from the repository
+root. See the [study design](../docs/superpowers/specs/2026-12-29-phase3c-glucose-design.md)
+and [analysis guide](../analysis/morphology/README.md#phase-3c). The half-reference
+value is a sensitivity scenario with no experimental calibration.
