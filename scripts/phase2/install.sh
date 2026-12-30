@@ -4,8 +4,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 die() { echo "$*" >&2; exit 1; }
 case "${1:-}" in
-    env|sources|lm|odecell|chain|configure-lammps|lammps|btree|all) ;;
-    *) die "Usage: bash $0 {env|sources|lm|odecell|chain|configure-lammps|lammps|btree|all}" ;;
+    env|sources|lm|odecell|chain|configure-lammps|lammps|btree|btree-guard|all) ;;
+    *) die "Usage: bash $0 {env|sources|lm|odecell|chain|configure-lammps|lammps|btree|btree-guard|all}" ;;
 esac
 WCM_HOME=${WCM_HOME:-/root/gpufree-data/wcm-phase2}
 [[ "$WCM_HOME" =~ ^/[a-zA-Z0-9_/-]+$ && "$WCM_HOME" == */?*/?* && "$(realpath -m "$WCM_HOME")" == "$WCM_HOME" ]] ||
@@ -116,18 +116,38 @@ lammps() {
 }
 btree() {
     [[ -e "$native/lib/liblammps.so" ]] || die 'Build LAMMPS first'
-    local driver=$WCM_HOME/build/btree-src
+    local build=$WCM_HOME/build
+    if [[ ${1:-} == btree-guard ]]; then
+        [[ $(git -C "$bt" rev-parse HEAD) == fbc6f01b10a2c169e439c541f71e5b2a413fd0c9 ]] ||
+            die 'Expected the pinned btree checkout'
+        build=$(mktemp -d "$build/fork-guard-XXXXXXXX")
+        echo "Isolated build: $build"
+    fi
+    local driver=$build/btree-src
     mkdir -p "$driver"
     git -C "$bt" archive HEAD Makefile include src | tar -xf - -C "$driver"
     patch --batch -F 0 -d "$driver" -p1 < "$here/btree-finalize.patch"
     patch --batch -F 0 -d "$driver" -p1 < "$here/btree-angles.patch"
+    if [[ ${1:-} == btree-guard ]]; then
+        cp "$here/fork_anchor_guard.hpp" "$driver/include/"
+        patch --batch -F 0 -d "$driver" -p1 < "$here/btree-fork-anchor.patch"
+    fi
     # Check both unreplicated and 576 s topologies before rebuilding the driver.
     g++ -std=c++17 -O2 -I"$driver/include" "$driver/src/btree.cpp" \
-        "$here/check_btree_angles.cpp" -o "$WCM_HOME/build/check_btree_angles"
-    "$WCM_HOME/build/check_btree_angles"
-    make -B -C "$driver" -j "$jobs" BUILD="$WCM_HOME/build/btree" CXX=g++ CXXFLAGS='-O2 -std=c++17' \
+        "$here/check_btree_angles.cpp" -o "$build/check_btree_angles"
+    "$build/check_btree_angles"
+    make -B -C "$driver" -j "$jobs" BUILD="$build/btree" CXX=g++ CXXFLAGS='-O2 -std=c++17' \
         INCLUDE="-Iinclude -I$prefix/include -I$lmp/src" \
         LDFLAGS="-L$native/lib -L$prefix/lib -llammps -lmpi -lfmt -pthread"
+    if [[ ${1:-} == btree-guard ]]; then
+        local obj=$build/btree/objects/src
+        g++ -std=c++17 -O2 -I"$driver/include" "$here/check_fork_anchors.cpp" \
+            "$obj"/{LAMMPS_sys,angle_array,atom_array,binding_region,bond_array,boundary_surface,btree,ellipsoid_array,intra_step_distribution,loop,loop_topology,vec_quat_manipulator}.o \
+            -o "$build/check_fork_anchors"
+        "$build/check_fork_anchors" "$root/input_data/in_BD_lengths_LAMMPS_test.txt"
+        echo "Isolated driver: $build/btree/apps/btree_chromo"
+        return
+    fi
     mkdir -p dna/btree_chromo
     ln -sfn "$WCM_HOME/build/btree" dna/btree_chromo/build
     ln -sfn "$bt/LAMMPS_DNA_model_kk" dna/btree_chromo/LAMMPS_DNA_model_kk
@@ -148,6 +168,7 @@ case "$1" in
         btree
         python "$root/analysis/morphology/preflight.py"
         ;;
+    btree-guard) btree "$1" ;;
     configure-lammps) configure_lammps ;;
     *) "$1" ;;
 esac

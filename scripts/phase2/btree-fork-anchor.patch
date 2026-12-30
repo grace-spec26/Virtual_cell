@@ -1,0 +1,20 @@
+--- a/include/loop_topology.hpp
++++ b/include/loop_topology.hpp
+@@ -13,1 +13,2 @@
+-#include <intra_step_distribution.hpp>
++#include <intra_step_distribution.hpp>
++#include <fork_anchor_guard.hpp>
+@@ -49,1 +50,6 @@
+-  void initialize_loops(int N_loops, int min_dist);
++  void initialize_loops(int N_loops, int min_dist);
++  void guard_fork_anchors(int beads, bond_array &bonds, angle_array &angles, int min_dist)
++  {
++    fork_guard::relocate(loops, regions,
++                         fork_guard::unsafe_anchors(beads, bonds, angles), min_dist);
++  }
+--- a/src/LAMMPS_sys.cpp
++++ b/src/LAMMPS_sys.cpp
+@@ -1391,1 +1391,2 @@
+-  loop_topo.initialize_loops(N_loops,l_sys_p.min_dist);
++  loop_topo.initialize_loops(N_loops,l_sys_p.min_dist);
++  loop_topo.guard_fork_anchors(get_N_mono(),bonds,angles,l_sys_p.min_dist);

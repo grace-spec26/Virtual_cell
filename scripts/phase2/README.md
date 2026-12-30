@@ -65,6 +65,32 @@ The pinned LAMMPS sphere has no Kokkos region interface. The installer patches t
 
 The force check exercises the region matcher in isolation. For a trajectory, also check for solver errors, rescue copies and missing chromosome outputs. A running main process alone cannot confirm that the chromosome helper completed.
 
+## Isolated fork-aware anchor build
+
+On a prepared Phase 2 host, run this from the project root. Keep the existing `input_data` directory available for the seeded regression.
+
+```bash
+JOBS=3 bash scripts/phase2/install.sh btree-guard
+```
+
+The stage prints a fresh driver path under `$WCM_HOME/build/fork-guard-*/btree/apps/`. It retains the angle and shutdown fixes, runs the topology and placement regressions, and leaves the installed driver and symlinks alone. The standard `btree` and `all` stages still build the reference solver. Record the isolated binary hash as a distinct solver version for any new study.
+
+The guard uses the pinned model's angle-dependent pair exclusions. At a branch in the type-1 backbone, it identifies pairs of neighbors without a connecting angle. Either endpoint would expose the other to the large anchor interaction. After the normal seeded draws, the guard moves only conflicting initial anchors. It translates each anchor and hinge together to the nearest available sites in the same binding region, preferring the extrusion direction on ties. It preserves the initial spacing and consumes no random draws. If no placement fits, the driver raises an error. Check for missing outputs and rescue copies in any whole-cell run.
+
+This changes the placement rule, so later trajectories can diverge even with identical seeds and coefficients. Keep original outputs intact and compare conditions using the same solver version.
+
+### Reference replay at 404 s
+
+The L40S replay used the saved input to the update launched at 400 s (step 8,000,000), seed 823 and the original loop and Brownian parameters. The initial pair 29746–29752 shifted to 29747–29753. All other 102 initial pairs matched. All ten cycles and both 5,000-step topoisomerase intervals completed with matching bond and angle tables.
+
+| Endpoint check | Archived | Fork-aware |
+|---|---:|---:|
+| Printed overstretch warnings | 89 before suppression | 0 without suppression |
+| Saved bonds at or above 51 Å | 2 | 0 |
+| Longest of 59,489 backbone bonds | 67.94 Å | 44.00 Å |
+
+The replay still emitted 36 special-bonds configuration advisories. GPU coordinates diverged during initial relaxation, before anchor placement. This result validates one update. A full trajectory needs its own quality audit, and the original failed frame remains flagged.
+
 ## Compatibility notes
 
 ODECell ships generated C that references a Python API removed before 3.10. The installer rebuilds that extension from the supplied Cython source in a separate build directory. It uses Cython 0.29.37 on the tested host and PyCVODES 0.15.0. The Python dependencies for this runtime come from Conda. The ODECell wheel is installed with `--no-deps`, so `pip check` reports its legacy Cython 0.29.4 pin and missing Jupyter, jupyter-contrib-nbextensions, Escher, Markdown, plotnine and SBtab. The preflight tests the imports used by the model. ODECell tutorial notebooks are outside this setup.
