@@ -247,3 +247,74 @@ For local regression tests with all three archives, use
 `WCM_ARCHIVES=saved python -m unittest discover -s tests`.
 Set `WCM_ARCHIVES=raw` to require the raw chromosome files for the two
 900 s audit tests. The short identity test runs automatically when present.
+
+## Phase 3D
+
+Use this CPU-only preview while Phase 3C.5 remains pending. It validates
+the nine baseline inputs and resolves a [separate draft](../../config/phase3d_draft.csv)
+against the reference workbook. It creates no simulation jobs or runs file.
+Keep Phase 3C.5 on the original two conditions and the archived Phase 3C.4
+software and corrected solver. Review those replicates and their numerical
+quality before deciding whether to expand.
+
+### Draft comparisons
+
+The fractions below are exploratory choices for a model sensitivity study.
+They have no experimental calibration. All omitted values inherit the reference.
+
+| Question | Condition IDs | Difference from the 52-value reference |
+| --- | --- | --- |
+| What happens between the existing glucose levels? | `reference`, `glucose_75pct`, `glucose_half` | Glucose at 42.78, 32.085 and 21.39 mM |
+| How does a single amino acid change compare? | `glutamine_half` | Glutamine at 1 mM |
+| How does a single mineral nutrient change compare? | `phosphate_half` | Phosphate at 67 mM |
+| Do the two single-factor differences add up? | `glucose_glutamine_half` | Half glucose and half glutamine together |
+
+For the last question, retain the reference and both single-factor controls.
+Compare the combined area gain with the sum of the two single-factor gains
+minus the reference gain. Analyze each cell separately before summarizing
+conditions. Keep membrane area gain at 900 s and the first confirmed grid
+expansion as the primary growth and morphology measures. A cell with no
+observed expansion through 900 s is censored. Keep numerical exclusions and
+FENE flags visible. The Phase 3C audit is specific to the glucose pair.
+The new conditions still need a study-specific audit and runtime binding
+checks before any full comparisons. Cholesterol lacks an active mapping
+in this configuration. ATP is measured inside the simulated cell.
+
+### Local commands
+
+Use the [local environment](../../README.md#local-setup) in the repository
+root. Choose a fresh output directory for each invocation.
+
+```bash
+python -m analysis.morphology.phase3d -o outputs/phase3d_preview
+python -m analysis.morphology.phase3d \
+  --pilot "$HOME/Syn3A_Backups/phase3c4_01" -o outputs/phase3d_local
+```
+
+The first command writes `medium_support.csv`, `resolved_medium.csv` and
+`differences.csv`. The optional second command requires your private
+Phase 3C.4 backup with both original TGZ archives, `SHA256SUMS` and the
+previously audited `comparison/quality.json`. It verifies both archive hashes,
+checks the manifests against the audit, and reads only the counts, bindings
+and manifest members. It uses the previous audit's expansion times and FENE
+decisions. It does not recompute the chromosome or grid audit.
+
+- `expected_bindings.csv` lists expected reaction parameters for changed
+  values using the two observed pilot mappings. Only the reference and
+  half-glucose conditions have pilot data.
+- `energy.csv` retains all 901 samples per pilot. ATP, ADP and AMP are molecule
+  counts. Estimated mM equals count × 1000 / (6.022 × 10²³ × volume in L),
+  using each saved Volume value × 10⁻²¹ L. Saved volumes are truncated.
+  Adenylate energy charge equals (ATP + 0.5 × ADP) / (ATP + ADP + AMP).
+  Glucose flux preserves the model's `F_GLCpts4` values. Time zero is the
+  initial value and subsequent entries average the preceding second.
+- `cells.csv` records one row per cell, with flags, whole-run medians and
+  ATP medians for 20 samples strictly before and after expansion. The event
+  sample is separate. Missing events or incomplete windows leave blanks.
+- `energy.png` overlays the two cells. The centered 21-s rolling median is
+  for display only. Use the raw samples for event summaries.
+
+A single trajectory per condition cannot separate a medium effect from
+cell-to-cell variation. A change in the ATP pool alone cannot identify
+the cause of a growth difference. Keep generated reports under ignored
+output paths and preserve the original archives.

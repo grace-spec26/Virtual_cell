@@ -9,6 +9,7 @@ medium-file validator and a Linux installer for the corrected chromosome solver.
 | View a synthetic cell or replay a saved trajectory | Python 3.11 on macOS, CPU only | [Local setup](#local-setup) |
 | Check a Phase 3A medium CSV against the reference inputs | Same local environment | [Validate a medium file](#validate-a-medium-file) |
 | Audit and compare archived cells | Same local environment with h5py | [Phase 3C analysis](analysis/morphology/README.md#phase-3c) |
+| Preview Phase 3D media and review pilot ATP trajectories | Same local environment with pandas and h5py | [Phase 3D local preparation](analysis/morphology/README.md#phase-3d) |
 | Generate a new 4DWCM trajectory | Linux x86_64, NVIDIA L40S, CUDA 12.4.1, Python 3.10 | [GPU setup](#gpu-setup) |
 
 Clone the repository on the machine you plan to use. Run the commands from the

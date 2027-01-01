@@ -9,6 +9,7 @@ comparison file. The existing run templates still select the original medium.
 | [reference_medium.csv](reference_medium.csv) | All effective extracellular concentrations in mM, source rows, override eligibility and candidate reactions. Use this table for inspection. |
 | [conditions.csv](conditions.csv) | Sparse input for `--conditions-file`. The implicit `reference` inherits every workbook value. The existing `identity_check` explicitly repeats one value and inherits the rest. |
 | [phase3c_conditions.csv](phase3c_conditions.csv) | Exploratory `glucose_half` condition. Only extracellular D-glucose changes from 42.78 to 21.39 mM. The reference is implicit. |
+| [phase3d_draft.csv](phase3d_draft.csv) | [Local preview](../analysis/morphology/README.md#phase-3d) of proposed sensitivity scenarios. No run schedule. Phase 3C.5 uses its existing inputs. |
 | [runs.csv](runs.csv) | Two fresh-run templates for `--runs-file`. One reproduces the corrected baseline duration and DNA seed. The other uses the documented nine-second identity check. These rows do not schedule jobs. |
 | [fix02.json](fix02.json) | Settings from the archived 900-second baseline, observed runtime versions and SHA-256 hashes for both solver binaries and the nine model inputs. Use for comparison with a new run manifest. |
 

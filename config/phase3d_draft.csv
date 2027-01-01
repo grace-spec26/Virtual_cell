@@ -1,0 +1,7 @@
+condition_id,met_id,conc_mM
+glucose_half,glc__D_e,21.39
+glucose_75pct,glc__D_e,32.085
+glutamine_half,gln__L_e,1
+phosphate_half,pi_e,67
+glucose_glutamine_half,glc__D_e,21.39
+glucose_glutamine_half,gln__L_e,1
